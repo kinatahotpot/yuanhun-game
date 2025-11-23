@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>柳河案卷 · 冤魂试牍</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-background"></div>
+
+  <!-- 标题画面 -->
+  <div id="titleScreen" class="title-screen">
+    <div class="title-card">
+      <div class="title-main-cn">柳河案卷</div>
+      <div class="title-main-sub">冤魂试牍</div>
+      <div class="title-main-en">YUANHUN CASE · TITLE</div>
+
+      <div class="title-buttons">
+        <button id="btnStartNew" class="title-btn primary">开案</button>
+        <button id="btnLoadGame" class="title-btn">翻阅旧案</button>
+      </div>
+
+      <div class="title-tip">※ 初到柳河，可先「开案」。若曾留痕，可先「翻阅旧案」。</div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="app-title-cn">柳河案卷</div>
+      <div class="app-title-en">County Records · Yuanhun Case</div>
+    </header>
+
+    <main class="app-main">
+      <section class="game-panel">
+        <div class="game-card">
+          <div class="game-card-header">
+            <span class="card-tag">贞观年间 · 柳河县</span>
+          </div>
+          <div id="game" class="game-content"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 悬浮操作按钮：案牍（天平） -->
+  <button id="actionToggle" class="floating-btn">
+    <svg class="icon-scale" viewBox="0 0 24 24">
+      <line x1="12" y1="3" x2="12" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
+      <line x1="6" y1="7" x2="18" y2="7" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
+      <line x1="6" y1="7" x2="5" y2="12" stroke="currentColor" stroke-width="1.8"></line>
+      <line x1="18" y1="7" x2="19" y2="12" stroke="currentColor" stroke-width="1.8"></line>
+      <circle cx="5" cy="15.5" r="2.8" stroke="currentColor" stroke-width="1.7" fill="none"></circle>
+      <circle cx="19" cy="15.5" r="2.8" stroke="currentColor" stroke-width="1.7" fill="none"></circle>
+    </svg>
+  </button>
+
+  <!-- 悬浮操作按钮：证物录（卷轴图标） -->
+  <button id="inventoryButton" class="floating-btn inventory-btn" onclick="openInventory()">
+    <svg viewBox="0 0 24 24" class="icon-scroll">
+      <path d="M6 5a2 2 0 0 0 0 4h11"
+            fill="none" stroke="currentColor" stroke-width="1.6"
+            stroke-linecap="round" stroke-linejoin="round" />
+      <rect x="7" y="7" width="10" height="10" rx="1.8" ry="1.8"
+            fill="none" stroke="currentColor" stroke-width="1.6" />
+      <path d="M6 17a2 2 0 0 0 0 4h11"
+            fill="none" stroke="currentColor" stroke-width="1.6"
+            stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </button>
+
+  <!-- 案牍小阁（侧栏） -->
+  <aside id="sidebar" class="side-panel collapsed">
+    <div class="side-card">
+      <div class="side-title">案牍小阁</div>
+
+      <div class="side-section">
+        <div class="side-section-title">留痕之处</div>
+
+        <div class="slot-block">
+          <div class="slot-header"><span>第一格</span></div>
+          <div class="slot-meta" id="slot1Meta">尚未记载</div>
+          <div class="slot-actions">
+            <button class="side-btn small" onclick="saveToSlot(1)">记于此格</button>
+            <button class="side-btn ghost small" onclick="loadFromSlot(1)">启阅旧案</button>
+          </div>
+        </div>
+
+        <div class="slot-block">
+          <div class="slot-header"><span>第二格</span></div>
+          <div class="slot-meta" id="slot2Meta">尚未记载</div>
+          <div class="slot-actions">
+            <button class="side-btn small" onclick="saveToSlot(2)">记于此格</button>
+            <button class="side-btn ghost small" onclick="loadFromSlot(2)">启阅旧案</button>
+          </div>
+        </div>
+
+        <div class="slot-block">
+          <div class="slot-header"><span>第三格</span></div>
+          <div class="slot-meta" id="slot3Meta">尚未记载</div>
+          <div class="slot-actions">
+            <button class="side-btn small" onclick="saveToSlot(3)">记于此格</button>
+            <button class="side-btn ghost small" onclick="loadFromSlot(3)">启阅旧案</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="side-section">
+        <div class="side-section-title">另办</div>
+        <button class="side-btn danger" onclick="restartGame()">自首复理此案</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 物品栏 Overlay -->
+  <div id="inventoryOverlay" class="inventory-overlay">
+    <div class="inventory-panel">
+      <div class="inventory-header">
+        <div class="inventory-title">柳河案 · 证物录</div>
+        <button class="inventory-close" onclick="closeInventory()">×</button>
+      </div>
+      <div class="inventory-subtitle">案牍所载：凡以往查勘所得证物，皆录于此。</div>
+      <div id="inventoryList" class="inventory-list">
+        <div class="inventory-empty">尚无案中记载。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 物品提示框容器 -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- 游戏逻辑 -->
+  <script src="game.js"></script>
+
+  <!-- UI 控制（侧栏 / 物品栏按钮 / 标题页） -->
+  <script>
+    (function () {
+      const toggleBtn = document.getElementById("actionToggle");
+      const sidebar = document.getElementById("sidebar");
+      const inventoryOverlay = document.getElementById("inventoryOverlay");
+      const inventoryFloatBtn = document.getElementById("inventoryButton");
+
+      const titleScreen = document.getElementById("titleScreen");
+      const btnStartNew = document.getElementById("btnStartNew");
+      const btnLoadGame = document.getElementById("btnLoadGame");
+
+      let sidebarOpen = false;
+
+      // 天平按钮：展开/收起案牍侧栏
+      if (toggleBtn && sidebar) {
+        toggleBtn.addEventListener("click", function () {
+          sidebarOpen = !sidebarOpen;
+          if (sidebarOpen) {
+            sidebar.classList.remove("collapsed");
+            toggleBtn.classList.add("open");
+          } else {
+            sidebar.classList.add("collapsed");
+            toggleBtn.classList.remove("open");
+          }
+        });
+      }
+
+      // 物品栏开关
+      function openInventory() {
+        if (inventoryOverlay) {
+          inventoryOverlay.classList.add("open");
+        }
+      }
+
+      function closeInventory() {
+        if (inventoryOverlay) {
+          inventoryOverlay.classList.remove("open");
+        }
+      }
+
+      // 暴露给全局（按钮 / game.js 调用）
+      window.openInventory = openInventory;
+      window.closeInventory = closeInventory;
+
+      // 有物品时点亮卷轴按钮
+      window.markInventoryHasItems = function () {
+        if (inventoryFloatBtn) {
+          inventoryFloatBtn.classList.add("has-items");
+        }
+      };
+
+      // 点击遮罩空白区域也能关闭物品栏
+      if (inventoryOverlay) {
+        inventoryOverlay.addEventListener("click", function (e) {
+          if (e.target === inventoryOverlay) {
+            closeInventory();
+          }
+        });
+      }
+
+      // 标题页：开案
+      if (btnStartNew) {
+        btnStartNew.addEventListener("click", function () {
+          if (titleScreen) {
+            titleScreen.classList.add("hidden");
+          }
+          if (window.startNewGame) {
+            window.startNewGame();
+          }
+        });
+      }
+
+      // 标题页：翻阅旧案（展开案牍侧栏，让玩家自己选存档）
+      if (btnLoadGame) {
+        btnLoadGame.addEventListener("click", function () {
+          if (titleScreen) {
+            titleScreen.classList.add("hidden");
+          }
+          if (sidebar) {
+            sidebar.classList.remove("collapsed");
+          }
+          if (toggleBtn) {
+            toggleBtn.classList.add("open");
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
